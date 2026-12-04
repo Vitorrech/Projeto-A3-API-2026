@@ -1,0 +1,69 @@
+<section class="workspace board-page">
+  @if (erro()) {
+    <div class="empty"><h1>Não foi possível abrir o quadro.</h1><p role="alert">{{ erro() }}</p>
+      <button class="primary-button" id="retry" (click)="carregar()">Tentar novamente</button>
+      <a class="text-link" routerLink="/quadros">Meus quadros</a>
+    </div>
+  } @else if (quadro(); as atual) {
+    <nav class="crumbs" aria-label="Localização"><a routerLink="/quadros">Meus quadros</a><span aria-hidden="true">/</span><span aria-current="page">Quadro</span></nav>
+    <div class="page-head"><div><h1>{{ atual.nome }}<span class="title-dot">.</span></h1>
+      <p class="subtext">{{ tarefas().length }} {{ tarefas().length === 1 ? 'tarefa' : 'tarefas' }}</p></div>
+      <button class="primary-button" id="nova-tarefa" (click)="acao.set({tipo: 'criar'})"><span aria-hidden="true">+</span> Nova tarefa</button>
+    </div>
+    <div class="lanes">
+      @for (coluna of colunas(); track coluna.valor) {
+        <section [class]="'lane lane-' + coluna.valor" [class.drop-target]="destino() === coluna.valor"
+          [attr.data-lane]="coluna.valor" [attr.aria-label]="coluna.nome"
+          (dragover)="sobreColuna($event, coluna.valor)" (dragleave)="sairDaColuna($event, coluna.valor)" (drop)="soltar($event, coluna.valor)">
+          <header><i aria-hidden="true" [class]="'stage-symbol ' + coluna.simbolo"></i><h2>{{ coluna.nome }}</h2><span class="lane-count">{{ coluna.tarefas.length }}</span></header>
+          <div class="lane-cards">
+            @for (tarefa of coluna.tarefas; track tarefa.id) {
+              <article class="task-card" [draggable]="!movendo().has(tarefa.id)" [class.dragging]="arrastando() === tarefa.id"
+                [attr.data-card]="tarefa.id" [attr.aria-busy]="movendo().has(tarefa.id) || null"
+                (dragstart)="iniciarArraste($event, tarefa)" (dragend)="fimDoArraste()">
+                <div class="task-top">
+                  <button class="task-title" title="Editar tarefa" [attr.data-open-task]="tarefa.id" [disabled]="movendo().has(tarefa.id)" (click)="acao.set({tipo: 'editar', tarefa})">{{ tarefa.titulo }}</button>
+                  <span class="grip" aria-hidden="true"></span>
+                </div>
+                @if (tarefa.descricao) { <p class="task-description">{{ tarefa.descricao }}</p> }
+                @if (tarefa.prazo) { <time class="due" [attr.datetime]="tarefa.prazo"><i aria-hidden="true"></i>{{ formatarPrazo(tarefa.prazo) }}</time> }
+                <div class="card-tools"><label class="select-wrap"><span class="sr-only">Etapa de {{ tarefa.titulo }}</span>
+                  <select #seletor [attr.data-move]="tarefa.id" [disabled]="movendo().has(tarefa.id)" (change)="selecionar(tarefa, seletor)">
+                    @for (etapa of etapas; track etapa.valor) { <option [value]="etapa.valor" [selected]="etapa.valor === tarefa.etapa">{{ etapa.nome }}</option> }
+                  </select></label>
+                  <button class="text-button delete" [attr.data-delete-task]="tarefa.id" [disabled]="movendo().has(tarefa.id)"
+                    [attr.aria-label]="'Excluir tarefa ' + tarefa.titulo" (click)="acao.set({tipo: 'excluir', tarefa})">Excluir</button>
+                </div>
+              </article>
+            } @empty {
+              <p class="lane-empty">Nenhuma tarefa nesta etapa.</p>
+            }
+          </div>
+        </section>
+      }
+    </div>
+  } @else {
+    <p role="status">Carregando quadro…</p>
+  }
+</section>
+
+@if (acao(); as modal) {
+  <app-dialogo [titulo]="modal.tipo === 'criar' ? 'Nova tarefa' : modal.tipo === 'editar' ? 'Editar tarefa' : 'Excluir tarefa?'"
+    [confirmar]="modal.tipo === 'criar' ? 'Criar tarefa' : modal.tipo === 'editar' ? 'Salvar alterações' : 'Excluir tarefa'"
+    [perigo]="modal.tipo === 'excluir'" [salvar]="salvar" (fechado)="acao.set(null)">
+    @if (modal.tipo === 'excluir') {
+      <p class="confirm-text">A tarefa “{{ modal.tarefa.titulo }}” será excluída deste quadro.</p>
+    } @else {
+      <label>Título<input required autofocus name="titulo" maxlength="200" [value]="modal.tipo === 'editar' ? modal.tarefa.titulo : ''" placeholder="Ex.: Preparar apresentação"></label>
+      <label>Descrição <small>(opcional)</small><textarea name="descricao" maxlength="5000" rows="3" [value]="modal.tipo === 'editar' ? modal.tarefa.descricao : ''"></textarea></label>
+      <div class="form-grid">
+        <label>Prazo <small>(opcional)</small><input type="date" name="prazo" [value]="modal.tipo === 'editar' ? modal.tarefa.prazo || '' : ''"></label>
+        @if (modal.tipo === 'editar') {
+          <label>Etapa<select name="etapa">
+            @for (etapa of etapas; track etapa.valor) { <option [value]="etapa.valor" [selected]="etapa.valor === modal.tarefa.etapa">{{ etapa.nome }}</option> }
+          </select></label>
+        }
+      </div>
+    }
+  </app-dialogo>
+}

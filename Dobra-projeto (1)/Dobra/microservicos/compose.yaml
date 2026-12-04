@@ -1,0 +1,31 @@
+name: dobra
+
+services:
+  auth-service:
+    image: micro-auth-faculdade:1.0.0
+    build:
+      context: .
+      dockerfile: auth-service/Dockerfile
+    env_file: ./auth-service/.env
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3001"
+
+  kanban-service:
+    image: micro-kaban-faculdade:1.0.0
+    build:
+      context: .
+      dockerfile: kanban-service/Dockerfile
+    env_file: ./kanban-service/.env
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3002"
+
+  frontend:
+    image: front-faculdade:1.0.0
+    build: ../frontend
+    depends_on:
+      - auth-service
+      - kanban-service
+    ports:
+      - "4200:8080"

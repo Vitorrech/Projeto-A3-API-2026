@@ -1,0 +1,77 @@
+<div class="auth-layout">
+  <section class="auth-panel" aria-labelledby="auth-title">
+    <h1 id="auth-title">
+      @switch (modo) {
+        @case ('cadastro') { Crie sua conta. }
+        @case ('confirmar') { Confirme seu e-mail. }
+        @default { Boas-vindas. }
+      }
+    </h1>
+    <p class="auth-sub">
+      @switch (modo) {
+        @case ('cadastro') { Cadastre-se para criar seu primeiro quadro. }
+        @case ('confirmar') { Abra o link enviado por e-mail e, após a confirmação, volte ao Dobra para entrar. Se precisar de outro link, informe abaixo o e-mail e a senha da conta. }
+        @default { Entre na sua conta para acessar seus quadros. }
+      }
+    </p>
+    <form class="auth-form" [formGroup]="campos" ngNativeValidate (ngSubmit)="enviar()">
+      <label>E-mail
+        <input name="email" formControlName="email" type="email" autocomplete="email"
+               required placeholder="seu&#64;email.com">
+      </label>
+      <div>
+        <label for="senha">Senha</label>
+        <div class="password-field">
+          <input id="senha" name="senha" formControlName="senha" [type]="visivel() ? 'text' : 'password'"
+                 [attr.autocomplete]="modo === 'cadastro' ? 'new-password' : 'current-password'"
+                 [attr.aria-describedby]="modo === 'cadastro' ? 'regra-senha' : null"
+                 [placeholder]="modo === 'cadastro' ? 'Crie uma senha' : 'Digite sua senha'" required>
+          <button id="visibilidade" type="button" (click)="visivel.set(!visivel())" [attr.aria-pressed]="visivel()"
+                  [attr.aria-label]="visivel() ? 'Ocultar senha' : 'Exibir senha'">
+            <span class="eye" aria-hidden="true"></span>
+          </button>
+        </div>
+        @if (modo === 'cadastro') {
+          <p class="field-hint" id="regra-senha">Use pelo menos 8 caracteres.</p>
+        }
+      </div>
+      <p class="feedback" [class.error]="erro()" aria-live="polite">{{ aviso() }}</p>
+      <button class="primary-button" type="submit" [disabled]="ocupado()">
+        @if (ocupado()) { Aguarde… }
+        @else {
+          @switch (modo) {
+            @case ('cadastro') { Criar conta }
+            @case ('confirmar') { Reenviar confirmação }
+            @default { Entrar }
+          }
+        }
+      </button>
+    </form>
+    <p class="auth-switch">
+      @switch (modo) {
+        @case ('cadastro') {
+          Já tem uma conta? <a routerLink="/entrar" [queryParams]="{returnUrl: retorno}">Entrar</a>
+        }
+        @case ('confirmar') {
+          Já confirmou seu e-mail? <a routerLink="/entrar" [state]="{email: campos.controls.email.value}" [queryParams]="{returnUrl: retorno}">Entrar</a>
+        }
+        @default {
+          Primeiro acesso? <a routerLink="/cadastro" [queryParams]="{returnUrl: retorno}">Criar conta</a>
+        }
+      }
+    </p>
+    @if (modo === 'entrar') {
+      <a class="resend" routerLink="/confirmar" [state]="{email: campos.controls.email.value}" [queryParams]="{returnUrl: retorno}">Reenviar confirmação de e-mail</a>
+    }
+  </section>
+  <aside class="poster" aria-label="As três etapas do Kanban">
+    <div class="poster-grid" aria-hidden="true"></div>
+    <div class="poster-caption"><span class="poster-emblem" aria-hidden="true"></span> Etapas do quadro</div>
+    <div class="sheets">
+      <div class="sheet sheet-one"><i class="stage-symbol todo"></i><span>A fazer</span><b aria-hidden="true"></b></div>
+      <div class="sheet sheet-two"><i class="stage-symbol progress"></i><span>Em andamento</span><b aria-hidden="true"></b></div>
+      <div class="sheet sheet-three"><i class="stage-symbol done"></i><span>Concluído</span><b aria-hidden="true"></b></div>
+    </div>
+    <div class="poster-bottom" aria-hidden="true"><i></i><span></span><i></i></div>
+  </aside>
+</div>

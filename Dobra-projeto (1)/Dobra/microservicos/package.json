@@ -1,0 +1,21 @@
+{
+  "name": "kanban-academico",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Kanban pessoal com microsserviços MVC em Express e TypeScript e persistência com TypeORM.",
+  "workspaces": [
+    "auth-service",
+    "kanban-service"
+  ],
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0"
+  },
+  "scripts": {
+    "build": "npm run build:frontend && npm run build --workspaces",
+    "build:frontend": "npm --prefix ../frontend run build",
+    "start": "node scripts/iniciar.js",
+    "start:auth": "npm run start --workspace=auth-service",
+    "start:kanban": "npm run start --workspace=kanban-service"
+  }
+}

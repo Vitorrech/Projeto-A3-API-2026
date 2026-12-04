@@ -1,0 +1,45 @@
+<section class="workspace">
+  @if (carregando()) {
+    <p role="status">Carregando quadros…</p>
+  } @else if (erro()) {
+    <div class="empty"><h1>Não foi possível abrir os quadros.</h1>
+      <p role="alert">{{ erro() }}</p><button class="primary-button" id="retry" (click)="carregar()">Tentar novamente</button>
+    </div>
+  } @else {
+    <div class="page-head"><div><h1>Meus quadros<span class="title-dot">.</span></h1>
+      <p class="subtext">{{ quadros().length ? quadros().length + (quadros().length === 1 ? ' quadro pessoal' : ' quadros pessoais') : 'Organize suas tarefas por projeto.' }}</p>
+    </div>
+    <button class="primary-button" id="novo-quadro" (click)="acao.set({tipo: 'criar'})"><span aria-hidden="true">+</span> Novo quadro</button></div>
+    @if (quadros().length) {
+      <div class="board-list">
+        @for (quadro of quadros(); track quadro.id; let i = $index) {
+          <article [class]="'board-item tone-' + i % 3">
+            <a class="board-link" [routerLink]="['/quadros', quadro.id]">
+              <div class="board-preview" aria-hidden="true"><i></i><i></i><i></i></div>
+              <h2>{{ quadro.nome }}</h2>
+            </a>
+            <div class="board-actions">
+              <button class="text-button" [attr.data-edit]="quadro.id" (click)="acao.set({tipo: 'renomear', quadro})">Renomear</button>
+              <button class="text-button delete" [attr.data-remove]="quadro.id" (click)="acao.set({tipo: 'excluir', quadro})">Excluir</button>
+            </div>
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="empty"><div class="board-preview" aria-hidden="true"><i></i><i></i><i></i></div>
+        <h2>Seu primeiro quadro</h2><p>Use “Novo quadro” para começar a organizar suas tarefas.</p></div>
+    }
+  }
+</section>
+@if (acao(); as modal) {
+  <app-dialogo
+    [titulo]="modal.tipo === 'criar' ? 'Novo quadro' : modal.tipo === 'renomear' ? 'Renomear quadro' : 'Excluir quadro?'"
+    [confirmar]="modal.tipo === 'criar' ? 'Criar quadro' : modal.tipo === 'renomear' ? 'Salvar nome' : 'Excluir quadro'"
+    [perigo]="modal.tipo === 'excluir'" [salvar]="salvar" (fechado)="acao.set(null)">
+    @if (modal.tipo === 'excluir') {
+      <p class="confirm-text">O quadro “{{ modal.quadro.nome }}” e todas as suas tarefas serão excluídos.</p>
+    } @else {
+      <label>Nome do quadro<input name="nome" required maxlength="120" autofocus [value]="modal.tipo === 'renomear' ? modal.quadro.nome : ''" placeholder="Ex.: Trabalho de backend"></label>
+    }
+  </app-dialogo>
+}
